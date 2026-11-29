@@ -1,28 +1,25 @@
 # Track-It
 
-Track-It is a local-first personal progress tracker. Record completed work, group it into growth areas, and connect it to goals. The personal workspace is saved in IndexedDB on the browser and stays available after a refresh or restart.
+Track-It is a local-first personal progress tracker. Log completed work, organize it into growth areas, and link activities to goals. Your personal workspace is saved in your browser using IndexedDB.
 
 ## Getting started
 
-Use Node.js 22.12 or newer and npm.
+Use Node.js 22.12 or newer and npm. Install dependencies and start the dev server from the project directory.
 
 ```sh
-npm install
+npm ci
 npm run dev
-npm test
-npm run build
-npm run preview
 ```
 
-Open the local URL printed by Vite. The production build goes to `dist/`. Serve that directory over HTTP(S) from a static host. The build uses relative asset URLs, and hash routes work from both the site root and a subdirectory without server-side route rewrites.
+Open the local URL printed by Vite. Your personal workspace starts with a set of growth areas. Open **Activity → Log Activity** to record your first entry, or choose **Explore sample data** on Overview to try the app with example records.
 
 ## What you can do
 
-- **Overview** shows this week's activities and recorded time, a daily chart, active goals, area counts, and recent work. The week starts on Monday in your local time zone.
-- **Activity** lets you log, edit, or delete completed work. Search titles and notes, or filter by growth area, connected goal, and date range.
-- **Goals** lets you create goals, update their details, review linked activities, start, complete, reopen, archive, and restore them. Only in-progress goals count as active.
-- **Settings** lets you create, edit, and archive growth areas and export or restore a JSON backup.
-- **Sample mode** is available through **Explore sample data** on Overview or `?sample#/overview`. Its records and changes stay in memory and reset on reload.
+- **Overview** shows activity counts and recorded time for the current Monday–Sunday week in your local time zone. It also shows a daily chart, in-progress goal count, unarchived growth areas, and the five most recent activities.
+- **Activity** lets you log, edit, or delete completed work. Each entry has a title, growth area, and date, with optional notes, duration, and a linked goal. Search titles and notes or filter by area, goal, and date range.
+- **Goals** lets you create and edit goals with optional target dates. Open a goal to review linked activities and their total recorded time, or to start, complete, reopen, archive, or restore it.
+- **Settings** lets you customize growth area names, icons, and colors. Archiving an area preserves its history and removes it from new activity and goal forms. Personal Settings also handles JSON backups.
+- **Sample mode** opens at `?sample#/overview`. Changes reset on reload. Choose **Exit sample view** on Overview to return to your personal workspace.
 
 ## Back up or restore
 
@@ -30,7 +27,18 @@ Open the local URL printed by Vite. The production build goes to `dist/`. Serve 
 2. To restore, choose the JSON file and select **Review Backup**. Track-It checks the format and links and shows the record counts.
 3. Choose **Replace Personal Data** to confirm. Restore replaces the entire personal workspace in one IndexedDB transaction. If validation or writing fails, the existing records are kept.
 
-IndexedDB data belongs to the origin and browser profile. Changing the protocol, hostname, or port can open a different workspace. Clearing site data will clear the local workspace. Use a backup to move data between origins or browser profiles.
+Your workspace belongs to the browser profile and site origin (protocol, hostname, and port). Clearing site data deletes the workspace. Use a backup to move it between browsers, devices, or origins, including between the Vite dev and preview servers. Backups are manual, and there is no account or cloud sync. If another tab saves first, refresh the older tab before saving again.
+
+## Development and deployment
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the Vite dev server. Open `?ui#/overview` for the component showcase. |
+| `npm test` | Run the Node.js test suite. |
+| `npm run build` | Build the static site into `dist/`. |
+| `npm run preview` | Serve the built `dist/` directory locally. Run the build first. |
+
+Deploy `dist/` to a static HTTP(S) host. Relative asset URLs and hash routes support hosting at the site root or under a subdirectory without server-side route rewrites.
 
 ## Architecture and data
 
@@ -50,13 +58,3 @@ IndexedDB data belongs to the origin and browser profile. Changing the protocol,
 IDs stay stable through edits. Calendar dates use local `YYYY-MM-DD` strings, while creation, update, and archive timestamps use ISO strings. Goal statuses are `not_started`, `in_progress`, `completed`, and `archived`. A backup includes `formatVersion`, `exportedAt`, and all four record collections. The internal initialization marker and workspace revision are excluded.
 
 See [activity behavior and validation](docs/activity-logging.md) and [shared UI components](docs/ui-components.md).
-
-## Screenshots
-
-For GitHub screenshots, run the app and open **Explore sample data** so the images contain illustrative records. Capture Overview and Activity at approximately 1280 px and 320 px. Save screenshots under `docs/screenshots/` and link them here with descriptive alt text. Development-only component examples are available at `?ui#/overview` when using the Vite dev server.
-
-## Limitations and future improvements
-
-- Personal data lives in one browser profile. Backups are manual, and there is no account or cloud sync.
-- Tabs load a snapshot. If another tab saves first, refresh the older tab before writing again.
-- Track-It has no service worker for offline reloads. Future work could add offline caching, backup reminders, and accessibility checks with additional browsers and assistive technology.
